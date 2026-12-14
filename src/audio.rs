@@ -175,6 +175,11 @@ impl Audio {
         })
     }
 
+    /// The sound buffer now, frames.
+    pub fn buffer_size(&self) -> u32 {
+        self.client.as_client().buffer_size()
+    }
+
     /// Starts streaming with `net` (instead of what streamed before).
     pub fn join(&mut self, net: Net) {
         self.collect();

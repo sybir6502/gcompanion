@@ -34,6 +34,20 @@ miks reszty zespołu. Program sam znajduje recorder w sieci, nie trzeba wpisywa�
 Program sam podłącza wejście `in` do wybranego wejścia karty, wyjścia `out_l`/`out_r` do
 jej wyjść, a `midi_in` do wszystkich urządzeń MIDI, także podłączonych później.
 
+## Opóźnienie odsłuchu
+
+Dźwięk gitary w słuchawkach przechodzi przez kartę dźwiękową i komputer. Opóźnienie
+zależy głównie od bufora dźwięku PipeWire, a efekty dodają najwyżej 0,15 ms.
+Domyślny bufor PipeWire to zwykle 1024 próbki: około 21 ms w każdą stronę, co już słychać.
+
+Dlatego program prosi PipeWire o bufor 128 próbek (2,7 ms) na czas swojego działania.
+Ustawienie dotyczy całego dźwięku komputera, ale tylko dopóki gcompanion działa; po
+zamknięciu PipeWire wraca do swojego. Jeśli komputer nie nadąża (przerwy w dźwięku),
+program zapisuje dwa razy większy bufor i prosi o ponowne uruchomienie. Obecny bufor
+widać na dole okna. Najmniejsze opóźnienie daje zewnętrzny interfejs audio (USB).
+
+Chorus, flanger i delay z założenia dokładają opóźnione kopie dźwięku: to część efektu.
+
 ## Wymagania
 
 Ubuntu z PipeWire, pakiety `pipewire-jack`, `libjack-jackd2-dev`, `build-essential`,

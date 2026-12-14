@@ -423,7 +423,6 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 [[package]]
 name = "dsp"
 version = "0.1.0"
-source = "git+https://github.com/sybir6502/recorder?branch=main#2599bca48912d57a549515753ab454142330a144"
 dependencies = [
  "fundsp",
  "serde",
@@ -1393,7 +1392,6 @@ dependencies = [
 [[package]]
 name = "netaudio"
 version = "0.1.0"
-source = "git+https://github.com/sybir6502/recorder?branch=main#2599bca48912d57a549515753ab454142330a144"
 dependencies = [
  "libc",
  "rtrb",
