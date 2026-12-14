@@ -5,7 +5,11 @@ use std::path::PathBuf;
 use dsp::PedalboardSettings;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+/// Smallest and largest sound buffer, frames.
+pub const MIN_BUFFER: u32 = 32;
+pub const MAX_BUFFER: u32 = 1024;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
     /// The guitarist's name, shown in the recorder.
@@ -18,6 +22,22 @@ pub struct Config {
     pub pedals: PedalboardSettings,
     /// MIDI channel (0-15) and controller of the wah pedal, `None` = not assigned yet.
     pub wah_pedal: Option<(u8, u8)>,
+    /// Sound buffer asked of PipeWire, frames: small = little delay between the strings
+    /// and the headphones. Doubled by itself when the computer cannot keep up.
+    pub buffer: u32,
+}
+
+impl Default for Config {
+    fn default() -> Config {
+        Config {
+            name: String::new(),
+            input: None,
+            last_session: None,
+            pedals: PedalboardSettings::default(),
+            wah_pedal: None,
+            buffer: 128,
+        }
+    }
 }
 
 impl Config {
@@ -42,6 +62,7 @@ impl Config {
             .unwrap_or_default();
         c.pedals = c.pedals.clamped();
         c.wah_pedal = c.wah_pedal.filter(|&(ch, cc)| ch < 16 && cc < 128);
+        c.buffer = c.buffer.clamp(MIN_BUFFER, MAX_BUFFER).next_power_of_two();
         if c.name.trim().is_empty() {
             c.name = host_name();
         }

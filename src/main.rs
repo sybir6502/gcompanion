@@ -15,8 +15,20 @@ mod pedals;
 #[global_allocator]
 static ALLOC: assert_no_alloc::AllocDisabler = assert_no_alloc::AllocDisabler;
 
+/// Asks PipeWire for a small sound buffer while this program runs. JACK clients cannot
+/// change it otherwise; this setting belongs to our node alone and ends with it. Left alone
+/// when the user set `PIPEWIRE_PROPS` (and without PipeWire it does nothing).
+fn ask_for_buffer(frames: u32) {
+    if std::env::var_os("PIPEWIRE_PROPS").is_none() {
+        let props = format!("{{ node.force-quantum = {frames} }}");
+        // SAFETY: called first in `main`, before any other thread exists.
+        unsafe { std::env::set_var("PIPEWIRE_PROPS", props) };
+    }
+}
+
 fn main() -> anyhow::Result<()> {
     let config = config::Config::load();
+    ask_for_buffer(config.buffer);
     // For tests and special setups: leave the ports unconnected (connect them by hand).
     let connect = !std::env::args().any(|a| a == "--no-connect");
     let wah_pedal = config

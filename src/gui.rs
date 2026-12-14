@@ -9,13 +9,17 @@ use std::time::{Duration, Instant};
 use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, RichText, Sense, Stroke, Vec2};
 
 use crate::audio::{Audio, Monitor, NO_PEDAL, pedal_of};
-use crate::config::Config;
+use crate::config::{Config, MAX_BUFFER};
 use crate::discovery::{Discovery, Found, pick_input};
 use crate::link::Link;
 use crate::pedals::{self, WahState};
 
 /// The guitar is one channel.
 const CHANNELS: usize = 1;
+/// Xruns in one window of this length mean the buffer is too small for this computer.
+const XRUN_WINDOW: Duration = Duration::from_secs(10);
+const XRUNS_TOO_MANY: u64 = 3;
+
 /// Narrowest room for the pedals: one card.
 const CARD_ROW: f32 = 220.0;
 /// Pedal settings are saved this long after the last change.
@@ -71,6 +75,8 @@ pub struct App {
     pedals_unsent: bool,
     pedals_changed: Option<Instant>,
     midi_seen: Option<Instant>,
+    /// Start of the current xrun window and the count at its start.
+    xrun_window: (Instant, u64),
 }
 
 /// The window icon (X11; on Wayland the desktop takes it from `gcompanion.desktop`).
@@ -113,6 +119,8 @@ pub fn run(audio: Audio, config: Config, connect: bool) -> eframe::Result {
                 pedals_unsent: false,
                 pedals_changed: None,
                 midi_seen: None,
+                // The first seconds are left out: PipeWire switching the buffer clicks.
+                xrun_window: (Instant::now() + Duration::from_secs(5), 0),
             }))
         }),
     )
@@ -210,6 +218,7 @@ impl App {
             self.last_second = Instant::now();
             self.audio.measure_latency();
             self.capture_ports = self.audio.capture_ports();
+            self.watch_xruns();
             if self.connect {
                 // A MIDI pedal plugged in now gets connected too.
                 self.audio.connect_midi();
@@ -250,6 +259,29 @@ impl App {
             } else {
                 (*meter - METER_FALL * dt).max(db)
             };
+        }
+    }
+
+    /// Too many xruns: a twice larger buffer from the next start on.
+    fn watch_xruns(&mut self) {
+        let (since, count) = self.xrun_window;
+        if since.elapsed() < XRUN_WINDOW {
+            return;
+        }
+        let xruns = self.audio.monitor.xruns.load(Relaxed);
+        self.xrun_window = (Instant::now(), xruns);
+        let buffer = self.audio.buffer_size();
+        if xruns.saturating_sub(count) >= XRUNS_TOO_MANY
+            && buffer >= self.config.buffer
+            && self.config.buffer < MAX_BUFFER
+        {
+            self.config.buffer = (buffer * 2).min(MAX_BUFFER);
+            self.config.save();
+            self.message = format!(
+                "Komputer nie nadąża z buforem {buffer} - słychać przerwy. Uruchom program \
+                 ponownie: będzie bufor {} (trochę większe opóźnienie).",
+                self.config.buffer
+            );
         }
     }
 
@@ -524,7 +556,11 @@ impl App {
 
     fn status(&self, ui: &mut egui::Ui) {
         let xruns = self.audio.monitor.xruns.load(Relaxed);
-        let mut parts = Vec::new();
+        let buffer = self.audio.buffer_size();
+        let mut parts = vec![format!(
+            "bufor dźwięku {buffer} ({:.1} ms)",
+            buffer as f64 * 1000.0 / self.audio.sample_rate as f64
+        )];
         if let Some(link) = &self.link {
             let rx = link.rx.snapshot();
             if rx.stream != 0 {
