@@ -1,60 +1,74 @@
 # gcompanion
 
-Program dla gitarzysty do sesji nagraniowej z
-[recorderem](https://github.com/sybir6502/recorder) w sieci lokalnej. Gitara przechodzi
-przez efekty i idzie do recordera (jedna ścieżka) oraz do słuchawek. Z recordera wraca
-miks reszty zespołu. Program sam znajduje recorder w sieci, nie trzeba wpisywać adresów.
+**English** | [Polski](README.pl.md)
 
-## Co jest w oknie
+An app for a guitarist taking part in a recording session with
+[recorder](https://github.com/sybir6502/recorder) on a local network. The guitar goes through
+effects and on to the recorder (one track) and to the headphones. The mix of the rest of the
+band comes back from the recorder. The app finds the recorder on the network by itself, no
+addresses to type in.
 
-- **Twoje imię**: tak recorder podpisze Twoją ścieżkę (domyślnie nazwa komputera).
-- **Znalezione sesje**: projekty recorderów działających w sieci. „Dołącz” wysyła gitarę
-  na wolne wejście recordera. Program zapamiętuje projekt i przy następnym uruchomieniu
-  dołącza do niego sam. „Rozłącz” kończy wysyłanie.
-- **Lampka**: czerwone „NAGRYWANIE”, gdy realizator nagrywa, zielone „odtwarzanie” albo
-  „stop”, z zegarem utworu.
-- **Efekty**: wah-wah, fuzz oktawowy, fuzz, boost, overdrive, distortion, chorus, flanger
-  i delay.
-  - Gitara przechodzi przez efekty po kolei, od 1. do ostatniego. Strzałki ← → przesuwają
-    efekt w łańcuchu.
-  - Przycisk z lampką włącza i wyłącza efekt, bez trzasków.
-  - Suwaki to gałki efektu.
-  - Ustawienia zapisują się same.
-- **Wah-wah z pedału MIDI**: podłącz pedał ekspresji (albo sterownik MIDI z pedałem) i nim
-  porusz. Pierwszy poruszony kontroler MIDI zostaje pedałem wah. „Przypisz inny pedał”
-  pozwala zmienić go na inny. Bez pedału wah ustawia suwak „Pozycja”.
-- **Gitara podłączona do**: wejście karty dźwiękowej, w które wpięta jest gitara.
-- **Gitara** i **Z efektami**: poziom na wejściu karty i po efektach (to idzie do
-  recordera). Czerwone znaczy za głośno. Na wejściu skręć wtedy wzmocnienie na karcie,
-  a po efektach ścisz „Głośność” w przesterach.
-- **Miks** i **Ja**: głośność w słuchawkach tego, co przychodzi z recordera, i własnej
-  gitary (bez opóźnienia sieci). Dwuklik ustawia 0 dB.
-- Na dole: stan połączenia (bufor, zgubione pakiety, ping).
+The app's interface is in Polish; labels below are given in Polish with an English
+translation.
 
-Program sam podłącza wejście `in` do wybranego wejścia karty, wyjścia `out_l`/`out_r` do
-jej wyjść, a `midi_in` do wszystkich urządzeń MIDI, także podłączonych później.
+## What's in the window
 
-## Opóźnienie odsłuchu
+- **"Twoje imię" (Your name)**: how the recorder will label your track (defaults to the
+  computer's name).
+- **"Znalezione sesje" (Sessions found)**: projects of recorders running on the network.
+  "Dołącz" (Join) sends the guitar to a free recorder input. The app remembers the project
+  and joins it automatically on the next start. "Rozłącz" (Disconnect) stops sending.
+- **Indicator light**: red "NAGRYWANIE" (RECORDING) while the engineer is recording, green
+  "odtwarzanie" (playing) or "stop", with the song clock.
+- **Effects**: wah-wah, octave fuzz, fuzz, boost, overdrive, distortion, chorus, flanger and
+  delay.
+  - The guitar passes through the effects in order, from the 1st to the last. The ← →
+    arrows move an effect within the chain.
+  - The button with the light turns the effect on and off, without clicks.
+  - The sliders are the effect's knobs.
+  - Settings are saved automatically.
+- **Wah-wah from a MIDI pedal**: connect an expression pedal (or a MIDI controller with a
+  pedal) and move it. The first MIDI controller you move becomes the wah pedal. "Przypisz
+  inny pedał" (Assign another pedal) lets you change it. Without a pedal, the wah is set by
+  the "Pozycja" (Position) slider.
+- **"Gitara podłączona do" (Guitar connected to)**: the sound card input your guitar is
+  plugged into.
+- **"Gitara" (Guitar)** and **"Z efektami" (With effects)**: the level at the sound card
+  input and after the effects (this is what goes to the recorder). Red means too loud. At
+  the input, turn down the gain on the sound card; after the effects, turn down "Głośność"
+  (Volume) in the drive effects.
+- **"Miks" (Mix)** and **"Ja" (Me)**: headphone volume of what comes back from the recorder
+  and of your own guitar (without the network delay). Double-click sets 0 dB.
+- At the bottom: connection status (buffer, lost packets, ping).
 
-Dźwięk gitary w słuchawkach przechodzi przez kartę dźwiękową i komputer. Opóźnienie
-zależy głównie od bufora dźwięku PipeWire, a efekty dodają najwyżej 0,15 ms.
-Domyślny bufor PipeWire to zwykle 1024 próbki: około 21 ms w każdą stronę, co już słychać.
+The app automatically connects the `in` input to the selected sound card input, the
+`out_l`/`out_r` outputs to its outputs, and `midi_in` to all MIDI devices, including ones
+connected later.
 
-Dlatego program prosi PipeWire o bufor 128 próbek (2,7 ms) na czas swojego działania.
-Ustawienie dotyczy całego dźwięku komputera, ale tylko dopóki gcompanion działa; po
-zamknięciu PipeWire wraca do swojego. Jeśli komputer nie nadąża (przerwy w dźwięku),
-program zapisuje dwa razy większy bufor i prosi o ponowne uruchomienie. Obecny bufor
-widać na dole okna. Najmniejsze opóźnienie daje zewnętrzny interfejs audio (USB).
+## Monitoring latency
 
-Chorus, flanger i delay z założenia dokładają opóźnione kopie dźwięku: to część efektu.
+The guitar sound in the headphones passes through the sound card and the computer. The
+latency depends mainly on the PipeWire audio buffer; the effects add at most 0.15 ms. The
+default PipeWire buffer is usually 1024 samples: about 21 ms each way, which is already
+audible.
 
-## Wymagania
+That's why the app asks PipeWire for a 128-sample buffer (2.7 ms) while it is running. The
+setting affects all audio on the computer, but only as long as gcompanion is running; after
+it closes, PipeWire goes back to its own setting. If the computer can't keep up (audio
+dropouts), the app saves a buffer twice as large and asks you to restart it. The current
+buffer is shown at the bottom of the window. An external (USB) audio interface gives the
+lowest latency.
 
-Ubuntu z PipeWire, pakiety `pipewire-jack`, `libjack-jackd2-dev`, `build-essential`,
-`git` i Rust (stable, przez `rustup`). Recorder i ten program muszą mówić tą samą wersją
-protokołu (teraz 4), więc oba buduje się z aktualnych źródeł.
+Chorus, flanger and delay add delayed copies of the sound by design: that's part of the
+effect.
 
-## Instalacja
+## Requirements
+
+Ubuntu with PipeWire, the packages `pipewire-jack`, `libjack-jackd2-dev`, `build-essential`,
+`git`, and Rust (stable, via `rustup`). The recorder and this app must speak the same
+protocol version (currently 4), so build both from current sources.
+
+## Installation
 
 ```bash
 git clone https://github.com/sybir6502/gcompanion.git
@@ -62,23 +76,23 @@ cd gcompanion
 ./install.sh
 ```
 
-Skrypt buduje program i dodaje go do menu programów (z ikoną). Bez instalacji:
-`cargo build --release` i `pw-jack target/release/gcompanion`.
+The script builds the app and adds it to the applications menu (with an icon). Without
+installing: `cargo build --release` and `pw-jack target/release/gcompanion`.
 
-## Gdy recorder się nie pokazuje
+## If the recorder doesn't show up
 
-- Oba komputery muszą być w tej samej sieci lokalnej (ta sama sieć Wi-Fi albo kabel).
-- Recorder ogłasza się na porcie UDP 9499. Jeśli działa zapora (`ufw`), trzeba go
-  wpuścić: `sudo ufw allow 9499/udp`. Na komputerze z recorderem trzeba też wpuścić porty
-  jego wejść (domyślnie 9501-9504).
-- Obie strony muszą mieć tę samą częstotliwość próbkowania (zwykle 48000 Hz). Program
-  mówi, gdy jest inaczej.
+- Both computers must be on the same local network (the same Wi-Fi network or a cable).
+- The recorder announces itself on UDP port 9499. If a firewall (`ufw`) is active, it has to
+  be allowed: `sudo ufw allow 9499/udp`. On the recorder's computer, its input ports must be
+  allowed too (9501-9504 by default).
+- Both sides must use the same sample rate (usually 48000 Hz). The app tells you if they
+  differ.
 
-## Dla programisty
+## For developers
 
-Protokół, sieć (`netaudio`) i efekty (`dsp`, moduł `pedalboard`) są w repozytorium
-recordera (zależność z gita). Żeby budować z lokalną kopią recordera obok, utwórz
-`.cargo/config.toml`:
+The protocol, networking (`netaudio`) and effects (`dsp`, the `pedalboard` module) live in
+the recorder repository (a git dependency). To build against a local copy of the recorder
+next to this one, create `.cargo/config.toml`:
 
 ```toml
 [patch."https://github.com/sybir6502/recorder"]
@@ -86,12 +100,12 @@ netaudio = { path = "../recorder/crates/netaudio" }
 dsp = { path = "../recorder/crates/dsp" }
 ```
 
-Pliki źródłowe:
+Source files:
 
-- `src/audio.rs`: klient JACK przez cały czas działania. Łańcuch efektów, MIDI;
-  części sieciowe dostaje kolejką.
-- `src/pedals.rs`: karty efektów w oknie.
-- `src/gui.rs`: okno.
-- `src/link.rs` i `src/discovery.rs`: połączenie z recorderem i jego ogłoszenia. Te dwa
-  pliki są wspólne z [acompanion](https://github.com/sybir6502/acompanion).
-- `src/config.rs`: konfiguracja w `~/.config/gcompanion/config.json`.
+- `src/audio.rs`: JACK client for the whole run time. Effects chain, MIDI; it receives the
+  networking parts through a queue.
+- `src/pedals.rs`: effect cards in the window.
+- `src/gui.rs`: the window.
+- `src/link.rs` and `src/discovery.rs`: connection to the recorder and its announcements.
+  These two files are shared with [acompanion](https://github.com/sybir6502/acompanion).
+- `src/config.rs`: configuration in `~/.config/gcompanion/config.json`.
