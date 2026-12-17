@@ -1,6 +1,8 @@
 # Zasady projektu
 
 - Rozmowa i dokumentacja po polsku; kod, komentarze i nazwy w kodzie po angielsku.
+  Wyjątek: `README.md` jest po angielsku, a `README.pl.md` to jego polska wersja;
+  przy zmianach aktualizować oba.
 - Tylko Linux (Ubuntu), audio przez API JACK (w praktyce PipeWire). Bez cpal i bez Windows/macOS.
 - gcompanion to program dla gitarzysty do sesji nagraniowej z `recorder`
   (https://github.com/sybir6502/recorder). Protokół i biblioteki `netaudio` i `dsp` (efekty) są
